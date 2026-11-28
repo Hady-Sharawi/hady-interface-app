@@ -1,0 +1,66 @@
+<app-page-header title="Brackets" subtitle="Progressive tax bands and social insurance caps: the payroll configuration.">
+  <button type="button" class="button" (click)="editing.set('new')">New bracket</button>
+</app-page-header>
+
+@if (editing() !== null) {
+  <app-bracket-form [bracket]="editedBracket()" (saved)="onSaved()" (cancelled)="editing.set(null)" />
+}
+
+<section class="card">
+  <div class="toolbar">
+    <div class="field">
+      <label for="bracket-search">Search by name</label>
+      <input #searchBox id="bracket-search" type="search" [value]="searchText()" (input)="onSearch(searchBox.value)" />
+    </div>
+    <div class="field">
+      <label for="bracket-type-filter">Type</label>
+      <select #typeFilter id="bracket-type-filter" [value]="type()" (change)="onTypeChange(typeFilter.value)">
+        <option value="">All types</option>
+        @for (option of enums.value()?.bracketTypes ?? []; track option) {
+          <option [value]="option">{{ option | enumLabel }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  <app-load-error [error]="brackets.error()" (retry)="brackets.reload()" />
+
+  @if (brackets.isLoading() && !brackets.hasValue()) {
+    <app-loading />
+  } @else if (brackets.hasValue()) {
+    @let result = brackets.value();
+    @if (result.items.length === 0) {
+      <p class="muted">No brackets found.</p>
+    } @else {
+      <div class="table-wrapper">
+        <table>
+          <caption class="visually-hidden">Brackets</caption>
+          <thead>
+            <tr>
+              <th scope="col">Name</th>
+              <th scope="col">Type</th>
+              <th scope="col" class="number">Salary</th>
+              <th scope="col" class="number">Percentage</th>
+              <th scope="col"><span class="visually-hidden">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (bracket of result.items; track bracket.id) {
+              <tr>
+                <td>{{ bracket.name }}</td>
+                <td>{{ bracket.type | enumLabel }}</td>
+                <td class="number">{{ bracket.salary | number: '1.2-2' }}</td>
+                <td class="number">{{ bracket.deductionPercentage | number: '1.2-2' }} %</td>
+                <td class="actions">
+                  <button type="button" class="button secondary small" (click)="editing.set(bracket)" [attr.aria-label]="'Edit ' + bracket.name">Edit</button>
+                  <button type="button" class="button danger small" (click)="remove(bracket)" [attr.aria-label]="'Delete ' + bracket.name">Delete</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <app-pagination [page]="result.page" [totalPages]="result.totalPages" [totalCount]="result.totalCount" (pageChange)="page.set($event)" />
+    }
+  }
+</section>

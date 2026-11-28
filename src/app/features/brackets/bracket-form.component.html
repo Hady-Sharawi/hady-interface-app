@@ -1,0 +1,35 @@
+<section class="card" aria-labelledby="bracket-form-title">
+  <h2 id="bracket-form-title">{{ isEdit() ? 'Edit bracket' : 'New bracket' }}</h2>
+  <app-load-error [error]="enums.error()" (retry)="enums.reload()" />
+  <app-form-alert [messages]="alertMessages()" />
+
+  <form (submit)="save($event)" novalidate>
+    <div class="form-grid">
+      <app-form-field label="Name" controlId="bracket-name" [field]="bracketForm.name" [required]="true">
+        <input id="bracket-name" type="text" [formField]="bracketForm.name" />
+      </app-form-field>
+
+      <app-form-field label="Type" controlId="bracket-type" [field]="bracketForm.type" [required]="true">
+        <select id="bracket-type" [formField]="bracketForm.type">
+          <option value="">Choose a type</option>
+          @for (type of enums.value()?.bracketTypes ?? []; track type) {
+            <option [value]="type">{{ type | enumLabel }}</option>
+          }
+        </select>
+      </app-form-field>
+
+      <app-form-field label="Salary" controlId="bracket-salary" [field]="bracketForm.salary" [required]="true" [hint]="salaryHint()">
+        <input id="bracket-salary" type="number" step="0.01" inputmode="decimal" [formField]="bracketForm.salary" />
+      </app-form-field>
+
+      <app-form-field label="Deduction percentage" controlId="bracket-percentage" [field]="bracketForm.deductionPercentage" [required]="true" hint="0 to 100.">
+        <input id="bracket-percentage" type="number" step="0.01" inputmode="decimal" [formField]="bracketForm.deductionPercentage" />
+      </app-form-field>
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="button" [disabled]="bracketForm().submitting()">Save</button>
+      <button type="button" class="button secondary" (click)="cancelled.emit()">Cancel</button>
+    </div>
+  </form>
+</section>

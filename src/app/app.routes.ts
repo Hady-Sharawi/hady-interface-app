@@ -32,6 +32,12 @@ export const routes: Routes = [
         loadComponent: () => import('./features/allowances/allowance-list.component').then((m) => m.AllowanceListComponent),
       },
       {
+        path: 'brackets',
+        title: 'Brackets',
+        canMatch: [roleGuard(Roles.Hr)],
+        loadComponent: () => import('./features/brackets/bracket-list.component').then((m) => m.BracketListComponent),
+      },
+      {
         path: 'forbidden',
         title: 'Access denied',
         loadComponent: () => import('./features/errors/forbidden.component').then((m) => m.ForbiddenComponent),
