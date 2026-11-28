@@ -1,0 +1,33 @@
+.summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.summary div {
+  display: flex;
+  flex-direction: column;
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.summary strong {
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.summary .net {
+  border-color: var(--color-success);
+  background: var(--color-success-light);
+}
+
+h3 {
+  margin-top: 1.5rem;
+}
+
+tfoot th,
+tfoot td {
+  font-weight: 700;
+}

@@ -1,0 +1,97 @@
+@let slip = payslip();
+
+<article class="payslip" aria-labelledby="payslip-title">
+  <h2 id="payslip-title">Payslip {{ slip.month }}: {{ slip.employeeName }}</h2>
+
+  <div class="summary">
+    <div><span class="muted">Gross salary</span><strong>{{ slip.grossSalary | number: '1.2-2' }}</strong></div>
+    <div><span class="muted">Total deductions</span><strong>{{ slip.totalDeductions | number: '1.2-2' }}</strong></div>
+    <div class="net"><span class="muted">Net salary</span><strong>{{ slip.netSalary | number: '1.2-2' }}</strong></div>
+  </div>
+
+  <h3>Earnings</h3>
+  <div class="table-wrapper">
+    <table>
+      <caption class="visually-hidden">Earnings</caption>
+      <thead>
+        <tr><th scope="col">Item</th><th scope="col">Rule</th><th scope="col" class="number">Amount</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Base salary</td><td></td><td class="number">{{ slip.baseSalary | number: '1.2-2' }}</td></tr>
+        @for (allowance of slip.allowances; track allowance.allowanceId) {
+          <tr>
+            <td>{{ allowance.name }}</td>
+            <td>
+              {{ allowance.type | enumLabel }}:
+              {{ allowance.value | number: '1.2-2' }}{{ allowance.type === 'Percentage' ? ' % of base salary' : '' }}
+            </td>
+            <td class="number">{{ allowance.amount | number: '1.2-2' }}</td>
+          </tr>
+        } @empty {
+          <tr><td colspan="3" class="muted">No allowances</td></tr>
+        }
+      </tbody>
+      <tfoot>
+        <tr><th scope="row" colspan="2">Gross salary</th><td class="number">{{ slip.grossSalary | number: '1.2-2' }}</td></tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <h3>Income tax (progressive)</h3>
+  <div class="table-wrapper">
+    <table>
+      <caption class="visually-hidden">Income tax by band</caption>
+      <thead>
+        <tr>
+          <th scope="col">Band</th>
+          <th scope="col" class="number">Rate</th>
+          <th scope="col" class="number">Taxable amount</th>
+          <th scope="col" class="number">Tax</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (band of slip.taxBands; track band.from) {
+          <tr>
+            <td>
+              @if (band.to === null) {
+                From {{ band.from | number: '1.2-2' }}
+              } @else {
+                {{ band.from | number: '1.2-2' }} to {{ band.to | number: '1.2-2' }}
+              }
+            </td>
+            <td class="number">{{ band.rate | number: '1.2-2' }} %</td>
+            <td class="number">{{ band.taxableAmount | number: '1.2-2' }}</td>
+            <td class="number">{{ band.tax | number: '1.2-2' }}</td>
+          </tr>
+        } @empty {
+          <tr><td colspan="4" class="muted">No tax brackets are configured.</td></tr>
+        }
+      </tbody>
+      <tfoot>
+        <tr><th scope="row" colspan="3">Income tax</th><td class="number">{{ slip.incomeTax | number: '1.2-2' }}</td></tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <h3>Deductions</h3>
+  <dl class="details">
+    <dt>Social insurance</dt>
+    <dd>
+      {{ slip.socialInsurance.amount | number: '1.2-2' }}
+      <span class="muted">
+        ({{ slip.socialInsurance.rate | number: '1.2-2' }} % of {{ slip.socialInsurance.insuredSalary | number: '1.2-2' }}{{
+          slip.socialInsurance.capApplied ? ', limited by the cap' : ''
+        }})
+      </span>
+    </dd>
+    <dt>Income tax</dt>
+    <dd>{{ slip.incomeTax | number: '1.2-2' }}</dd>
+    <dt>Other deductions</dt>
+    <dd>{{ slip.otherDeductions | number: '1.2-2' }}</dd>
+    <dt>Total deductions</dt>
+    <dd>{{ slip.totalDeductions | number: '1.2-2' }}</dd>
+    <dt>Net salary</dt>
+    <dd><strong>{{ slip.netSalary | number: '1.2-2' }}</strong></dd>
+  </dl>
+  <p class="muted">Amounts keep 2 decimals and are truncated, not rounded.</p>
+</article>
