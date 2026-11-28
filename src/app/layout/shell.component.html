@@ -1,0 +1,30 @@
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="header">
+  <span class="brand">Hady Interface Task</span>
+  @if (user(); as signedIn) {
+    <div class="user">
+      <span>
+        {{ signedIn.fullName }}
+        <span class="muted">({{ signedIn.roles.join(', ') }})</span>
+      </span>
+      <button type="button" class="button secondary small" [disabled]="signingOut()" (click)="signOut()">Sign out</button>
+    </div>
+  }
+</header>
+
+<div class="layout">
+  <nav class="nav" aria-label="Main">
+    <ul>
+      @for (item of navItems(); track item.path) {
+        <li>
+          <a [routerLink]="item.path" routerLinkActive="active" ariaCurrentWhenActive="page">{{ item.label }}</a>
+        </li>
+      }
+    </ul>
+  </nav>
+
+  <main id="main" class="content" tabindex="-1">
+    <router-outlet />
+  </main>
+</div>

@@ -1,7 +1,10 @@
 import { Routes } from '@angular/router';
 import { authGuard, guestGuard, homeRedirectGuard } from './core/auth/auth.guards';
 
-/** Every page is lazy loaded; the guards decide who may open it (the backend checks again). */
+/**
+ * Every page is lazy loaded. authGuard protects the signed-in layout; each feature adds a
+ * roleGuard (canMatch). The guards are for the user experience; the backend checks every request.
+ */
 export const routes: Routes = [
   {
     path: 'login',
@@ -11,9 +14,20 @@ export const routes: Routes = [
   },
   {
     path: '',
-    pathMatch: 'full',
-    canActivate: [authGuard, homeRedirectGuard],
-    children: [],
+    canActivate: [authGuard],
+    loadComponent: () => import('./layout/shell.component').then((m) => m.ShellComponent),
+    children: [
+      { path: '', pathMatch: 'full', canActivate: [homeRedirectGuard], children: [] },
+      {
+        path: 'forbidden',
+        title: 'Access denied',
+        loadComponent: () => import('./features/errors/forbidden.component').then((m) => m.ForbiddenComponent),
+      },
+      {
+        path: '**',
+        title: 'Page not found',
+        loadComponent: () => import('./features/errors/not-found.component').then((m) => m.NotFoundComponent),
+      },
+    ],
   },
-  { path: '**', redirectTo: '' },
 ];
