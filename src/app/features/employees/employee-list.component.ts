@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 import { EmployeeStatus, EnumLookupsApi } from '../../shared/lookups/enum-lookups';
 import { debouncedSignal } from '../../shared/ui/debounced-signal';
 import { LoadErrorComponent } from '../../shared/ui/load-error.component';
+import { valueOr } from '../../shared/ui/resource-value';
 import { LoadingComponent } from '../../shared/ui/loading.component';
 import { PageHeaderComponent } from '../../shared/ui/page-header.component';
 import { PaginationComponent } from '../../shared/ui/pagination.component';
@@ -33,10 +34,12 @@ export class EmployeeListComponent {
 
   protected readonly departments = rxResource({ stream: () => this.departmentsApi.getLookup() });
   protected readonly enums = rxResource({ stream: () => this.enumLookups.get() });
+  protected readonly departmentOptions = computed(() => valueOr(this.departments, []));
+  protected readonly statusOptions = computed(() => valueOr(this.enums, null)?.employeeStatuses ?? []);
 
   /** Department id to name, so the table shows names (the employee list returns Ids). */
   protected readonly departmentNames = computed(
-    () => new Map((this.departments.value() ?? []).map((department) => [department.id, department.name])),
+    () => new Map(valueOr(this.departments, []).map((department) => [department.id, department.name])),
   );
 
   protected readonly employees = rxResource({

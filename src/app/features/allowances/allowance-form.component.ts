@@ -8,6 +8,7 @@ import { greaterThanZero, twoDecimals } from '../../shared/forms/validators';
 import { AllowanceType, EnumLabelPipe, EnumLookupsApi } from '../../shared/lookups/enum-lookups';
 import { FormAlertComponent } from '../../shared/ui/form-alert.component';
 import { LoadErrorComponent } from '../../shared/ui/load-error.component';
+import { valueOr } from '../../shared/ui/resource-value';
 import { Allowance, ALLOWANCE_NAME_MAX_LENGTH, PERCENTAGE_MAX } from './allowance.model';
 import { AllowancesApi } from './allowances.api';
 
@@ -35,6 +36,7 @@ export class AllowanceFormComponent {
 
   protected readonly isEdit = computed(() => this.allowance() !== null);
   protected readonly enums = rxResource({ stream: () => this.enumLookups.get() });
+  protected readonly allowanceTypes = computed(() => valueOr(this.enums, null)?.allowanceTypes ?? []);
 
   private readonly model = linkedSignal<AllowanceFormModel>(() => {
     const allowance = this.allowance();

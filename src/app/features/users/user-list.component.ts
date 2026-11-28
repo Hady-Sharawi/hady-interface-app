@@ -5,6 +5,7 @@ import { NotificationService } from '../../core/notifications/notification.servi
 import { ConfirmService } from '../../shared/ui/confirm.service';
 import { debouncedSignal } from '../../shared/ui/debounced-signal';
 import { LoadErrorComponent } from '../../shared/ui/load-error.component';
+import { valueOr } from '../../shared/ui/resource-value';
 import { LoadingComponent } from '../../shared/ui/loading.component';
 import { PageHeaderComponent } from '../../shared/ui/page-header.component';
 import { PaginationComponent } from '../../shared/ui/pagination.component';
@@ -34,7 +35,7 @@ export class UserListComponent {
 
   /** Employee id to name, for the "Employee" column (the user list returns the id). */
   protected readonly employeeNames = computed(
-    () => new Map((this.employees.value() ?? []).map((employee) => [employee.id, employee.name])),
+    () => new Map(valueOr(this.employees, []).map((employee) => [employee.id, employee.name])),
   );
 
   // 503 when Keycloak is down: the load error shows "The authentication service is unavailable."

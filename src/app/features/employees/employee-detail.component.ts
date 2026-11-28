@@ -6,6 +6,7 @@ import { Observable } from 'rxjs';
 import { NotificationService } from '../../core/notifications/notification.service';
 import { ConfirmService } from '../../shared/ui/confirm.service';
 import { LoadErrorComponent } from '../../shared/ui/load-error.component';
+import { valueOr } from '../../shared/ui/resource-value';
 import { LoadingComponent } from '../../shared/ui/loading.component';
 import { PageHeaderComponent } from '../../shared/ui/page-header.component';
 import { StatusBadgeComponent } from '../../shared/ui/status-badge.component';
@@ -47,11 +48,11 @@ export class EmployeeDetailComponent {
   private readonly allowances = rxResource({ stream: () => this.allowancesApi.getLookup() });
 
   /** Names of the related records (the employee only holds their Ids). */
-  protected readonly departmentName = computed(() => this.nameOf(this.departments.value(), this.employee.value()?.departmentId));
-  protected readonly capName = computed(() => this.nameOf(this.caps.value(), this.employee.value()?.bracketId ?? undefined));
+  protected readonly departmentName = computed(() => this.nameOf(valueOr(this.departments, []), valueOr(this.employee, null)?.departmentId));
+  protected readonly capName = computed(() => this.nameOf(valueOr(this.caps, []), valueOr(this.employee, null)?.bracketId ?? undefined));
   protected readonly allowanceNames = computed(() => {
-    const ids = this.employee.value()?.allowanceIds ?? [];
-    return (this.allowances.value() ?? []).filter((allowance) => ids.includes(allowance.id)).map((allowance) => allowance.name);
+    const ids = valueOr(this.employee, null)?.allowanceIds ?? [];
+    return valueOr(this.allowances, []).filter((allowance) => ids.includes(allowance.id)).map((allowance) => allowance.name);
   });
 
   /** A new function per employee, so the payslip panel reloads when the employee changes. */

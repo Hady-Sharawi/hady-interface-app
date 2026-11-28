@@ -12,7 +12,7 @@
       <label for="employee-department-filter">Department</label>
       <select #departmentFilter id="employee-department-filter" (change)="onDepartmentChange(departmentFilter.value)">
         <option value="">All departments</option>
-        @for (department of departments.value() ?? []; track department.id) {
+        @for (department of departmentOptions(); track department.id) {
           <option [value]="department.id">{{ department.name }}</option>
         }
       </select>
@@ -21,7 +21,7 @@
       <label for="employee-status-filter">Status</label>
       <select #statusFilter id="employee-status-filter" (change)="onStatusChange(statusFilter.value)">
         <option value="">All statuses</option>
-        @for (option of enums.value()?.employeeStatuses ?? []; track option) {
+        @for (option of statusOptions(); track option) {
           <option [value]="option">{{ option }}</option>
         }
       </select>

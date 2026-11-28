@@ -7,6 +7,7 @@ import { FORM_IMPORTS } from '../../shared/forms/form-imports';
 import { submitToApi } from '../../shared/forms/submit-to-api';
 import { FormAlertComponent } from '../../shared/ui/form-alert.component';
 import { LoadErrorComponent } from '../../shared/ui/load-error.component';
+import { valueOr } from '../../shared/ui/resource-value';
 import { LoadingComponent } from '../../shared/ui/loading.component';
 import { PageHeaderComponent } from '../../shared/ui/page-header.component';
 import { User, USER_LIMITS } from './user.model';
@@ -38,7 +39,7 @@ export class UserEditComponent {
     stream: ({ params }) => this.api.getById(params),
   });
 
-  private readonly model = linkedSignal<EditUserFormModel>(() => toModel(this.user.value()));
+  private readonly model = linkedSignal<EditUserFormModel>(() => toModel(valueOr(this.user, undefined)));
 
   // The backend's UpdateUserValidator rules and messages.
   protected readonly userForm = form(this.model, (path) => {
@@ -50,7 +51,7 @@ export class UserEditComponent {
     maxLength(path.lastName, USER_LIMITS.nameMaxLength, { message: `Last name must not exceed ${USER_LIMITS.nameMaxLength} characters.` });
   });
 
-  protected readonly role = computed(() => this.user.value()?.role ?? 'None');
+  protected readonly role = computed(() => valueOr(this.user, null)?.role ?? 'None');
   protected readonly alertMessages = signal<readonly string[]>([]);
 
   protected async save(event: Event): Promise<void> {

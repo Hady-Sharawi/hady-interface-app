@@ -7,6 +7,7 @@ import { FORM_IMPORTS } from '../../shared/forms/form-imports';
 import { submitToApi } from '../../shared/forms/submit-to-api';
 import { FormAlertComponent } from '../../shared/ui/form-alert.component';
 import { LoadErrorComponent } from '../../shared/ui/load-error.component';
+import { valueOr } from '../../shared/ui/resource-value';
 import { LoadingComponent } from '../../shared/ui/loading.component';
 import { PageHeaderComponent } from '../../shared/ui/page-header.component';
 import { AllowancesApi } from '../allowances/allowances.api';
@@ -65,7 +66,7 @@ export class EmployeeFormComponent {
   );
 
   // Starts again from the loaded employee (or empty values on the create page).
-  private readonly model = linkedSignal(() => toFormModel(this.employee.value()));
+  private readonly model = linkedSignal(() => toFormModel(valueOr(this.employee, undefined)));
   protected readonly employeeForm = form(this.model, employeeSchema);
 
   protected readonly alertMessages = signal<readonly string[]>([]);

@@ -16,7 +16,7 @@
       <label for="bracket-type-filter">Type</label>
       <select #typeFilter id="bracket-type-filter" [value]="type()" (change)="onTypeChange(typeFilter.value)">
         <option value="">All types</option>
-        @for (option of enums.value()?.bracketTypes ?? []; track option) {
+        @for (option of bracketTypes(); track option) {
           <option [value]="option">{{ option | enumLabel }}</option>
         }
       </select>

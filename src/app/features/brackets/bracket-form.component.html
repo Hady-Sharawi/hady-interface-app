@@ -12,7 +12,7 @@
       <app-form-field label="Type" controlId="bracket-type" [field]="bracketForm.type" [required]="true">
         <select id="bracket-type" [formField]="bracketForm.type">
           <option value="">Choose a type</option>
-          @for (type of enums.value()?.bracketTypes ?? []; track type) {
+          @for (type of bracketTypes(); track type) {
             <option [value]="type">{{ type | enumLabel }}</option>
           }
         </select>

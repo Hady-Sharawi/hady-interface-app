@@ -6,6 +6,7 @@ import { BracketType, EnumLabelPipe, EnumLookupsApi } from '../../shared/lookups
 import { ConfirmService } from '../../shared/ui/confirm.service';
 import { debouncedSignal } from '../../shared/ui/debounced-signal';
 import { LoadErrorComponent } from '../../shared/ui/load-error.component';
+import { valueOr } from '../../shared/ui/resource-value';
 import { LoadingComponent } from '../../shared/ui/loading.component';
 import { PageHeaderComponent } from '../../shared/ui/page-header.component';
 import { PaginationComponent } from '../../shared/ui/pagination.component';
@@ -33,6 +34,7 @@ export class BracketListComponent {
   private readonly search = debouncedSignal(this.searchText);
 
   protected readonly enums = rxResource({ stream: () => this.enumLookups.get() });
+  protected readonly bracketTypes = computed(() => valueOr(this.enums, null)?.bracketTypes ?? []);
 
   /** The open form: null (closed), 'new', or the bracket being edited. */
   protected readonly editing = signal<Bracket | 'new' | null>(null);

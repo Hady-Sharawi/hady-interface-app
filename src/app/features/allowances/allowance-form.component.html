@@ -12,7 +12,7 @@
       <app-form-field label="Type" controlId="allowance-type" [field]="allowanceForm.type" [required]="true">
         <select id="allowance-type" [formField]="allowanceForm.type">
           <option value="">Choose a type</option>
-          @for (type of enums.value()?.allowanceTypes ?? []; track type) {
+          @for (type of allowanceTypes(); track type) {
             <option [value]="type">{{ type | enumLabel }}</option>
           }
         </select>

@@ -8,6 +8,7 @@ import { twoDecimals } from '../../shared/forms/validators';
 import { BracketType, EnumLabelPipe, EnumLookupsApi } from '../../shared/lookups/enum-lookups';
 import { FormAlertComponent } from '../../shared/ui/form-alert.component';
 import { LoadErrorComponent } from '../../shared/ui/load-error.component';
+import { valueOr } from '../../shared/ui/resource-value';
 import { Bracket, BRACKET_NAME_MAX_LENGTH } from './bracket.model';
 import { BracketsApi } from './brackets.api';
 
@@ -36,6 +37,7 @@ export class BracketFormComponent {
 
   protected readonly isEdit = computed(() => this.bracket() !== null);
   protected readonly enums = rxResource({ stream: () => this.enumLookups.get() });
+  protected readonly bracketTypes = computed(() => valueOr(this.enums, null)?.bracketTypes ?? []);
 
   private readonly model = linkedSignal<BracketFormModel>(() => {
     const bracket = this.bracket();
