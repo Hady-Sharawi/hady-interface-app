@@ -8,7 +8,7 @@ import { AuthService } from '../auth/auth.service';
 import { safeReturnUrl } from '../auth/return-url';
 import { NotificationService } from '../notifications/notification.service';
 
-/** Calls whose 401 is an expected answer (signed out, wrong password), not an expired session. */
+/** Calls whose 401/403 is an expected answer (signed out, wrong password, no role), not an expired session. */
 const SESSION_CHECK_URLS = [apiUrl('auth/me'), apiUrl('auth/login'), apiUrl('auth/logout')];
 
 /**
@@ -25,8 +25,9 @@ export const authErrorInterceptor: HttpInterceptorFn = (request, next) => {
 
   return next(request).pipe(
     catchError((error: unknown) => {
-      if (error instanceof HttpErrorResponse && isApiRequest(request.url)) {
-        if (error.status === 401 && !SESSION_CHECK_URLS.includes(request.url)) {
+      // The session calls answer for themselves (the login form shows their message).
+      if (error instanceof HttpErrorResponse && isApiRequest(request.url) && !SESSION_CHECK_URLS.includes(request.url)) {
+        if (error.status === 401) {
           auth.clear();
           notifications.error(FALLBACK_MESSAGES.unauthorized);
           const returnUrl = safeReturnUrl(router.url);

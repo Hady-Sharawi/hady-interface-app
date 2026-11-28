@@ -1,0 +1,22 @@
+<main class="login">
+  <div class="card">
+    <h1>Sign in</h1>
+    <p class="muted">Hady Interface Task: employees and payroll</p>
+
+    <app-form-alert [messages]="alertMessages()" />
+
+    <form (submit)="signIn($event)" novalidate>
+      <app-form-field label="Email" controlId="email" [field]="loginForm.email" [required]="true">
+        <input id="email" type="email" autocomplete="username" [formField]="loginForm.email" />
+      </app-form-field>
+
+      <app-form-field label="Password" controlId="password" [field]="loginForm.password" [required]="true">
+        <input id="password" type="password" autocomplete="current-password" [formField]="loginForm.password" />
+      </app-form-field>
+
+      <button type="submit" class="button" [disabled]="loginForm().submitting()">
+        {{ loginForm().submitting() ? 'Signing in…' : 'Sign in' }}
+      </button>
+    </form>
+  </div>
+</main>

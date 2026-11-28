@@ -38,12 +38,17 @@ export function mapFailureToForm<T>(
  * 2. the request runs; while it runs, form().submitting() is true (the button is disabled);
  * 3. on failure the errors are mapped onto the fields and into `alertMessages`.
  * Resolves true when the request succeeded.
+ *
+ * 401 and 403 are normally answered by the auth-error interceptor, so they are not repeated here.
+ * The login form sets showAuthErrors, because there they are the answer to show
+ * ("Invalid email or password.", "Your account has no access to this application.").
  */
 export async function submitToApi<T, TResult>(
   form: FieldTree<T>,
   request: () => Observable<TResult>,
   alertMessages: WritableSignal<readonly string[]>,
   onSuccess: (result: TResult) => void,
+  options: { showAuthErrors?: boolean } = {},
 ): Promise<boolean> {
   alertMessages.set([]);
 
@@ -55,7 +60,8 @@ export async function submitToApi<T, TResult>(
       } catch (error) {
         const failure = toApiFailure(error);
         const { fieldErrors, messages } = mapFailureToForm(form, failure);
-        alertMessages.set(isHandledGlobally(failure) ? [] : messages);
+        const showMessages = options.showAuthErrors || !isHandledGlobally(failure);
+        alertMessages.set(showMessages ? messages : []);
         return fieldErrors;
       }
     },
