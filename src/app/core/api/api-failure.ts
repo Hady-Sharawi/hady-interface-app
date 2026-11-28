@@ -46,6 +46,14 @@ export function toApiFailure(error: unknown): ApiFailure {
   return failure(error.status, [], [fallbackMessage(error.status)], null);
 }
 
+/**
+ * 401 and 403 are already answered by the auth-error interceptor (redirect to login, or a
+ * "no permission" toast), so components do not show them a second time.
+ */
+export function isHandledGlobally(failure: ApiFailure): boolean {
+  return failure.status === 401 || failure.status === 403;
+}
+
 /** Every message of a failure in one list (for a toast). */
 export function allMessages(failure: ApiFailure): string[] {
   return [...failure.messages, ...failure.fieldErrors.map((error) => error.message)];
