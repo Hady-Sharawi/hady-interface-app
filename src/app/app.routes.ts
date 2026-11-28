@@ -26,6 +26,12 @@ export const routes: Routes = [
         loadComponent: () => import('./features/departments/department-list.component').then((m) => m.DepartmentListComponent),
       },
       {
+        path: 'allowances',
+        title: 'Allowances',
+        canMatch: [roleGuard(Roles.Hr)],
+        loadComponent: () => import('./features/allowances/allowance-list.component').then((m) => m.AllowanceListComponent),
+      },
+      {
         path: 'forbidden',
         title: 'Access denied',
         loadComponent: () => import('./features/errors/forbidden.component').then((m) => m.ForbiddenComponent),

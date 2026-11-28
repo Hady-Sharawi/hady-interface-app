@@ -26,6 +26,14 @@ export function twoDecimals(path: SchemaPath<number | null>, message: string): v
   });
 }
 
+/** A number field must be greater than 0 (Angular's min() allows the bound itself). */
+export function greaterThanZero(path: SchemaPath<number | null>, message: string): void {
+  validate(path, ({ value }) => {
+    const current = value();
+    return current !== null && current <= 0 ? { kind: 'greaterThanZero', message } : null;
+  });
+}
+
 /** A yyyy-MM-dd date field may not be later than today. */
 export function notInFuture(path: SchemaPath<string>, message: string): void {
   validate(path, ({ value }) => {

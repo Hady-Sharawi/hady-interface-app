@@ -1,0 +1,31 @@
+<section class="card" aria-labelledby="allowance-form-title">
+  <h2 id="allowance-form-title">{{ isEdit() ? 'Edit allowance' : 'New allowance' }}</h2>
+  <app-load-error [error]="enums.error()" (retry)="enums.reload()" />
+  <app-form-alert [messages]="alertMessages()" />
+
+  <form (submit)="save($event)" novalidate>
+    <div class="form-grid">
+      <app-form-field label="Name" controlId="allowance-name" [field]="allowanceForm.name" [required]="true">
+        <input id="allowance-name" type="text" [formField]="allowanceForm.name" />
+      </app-form-field>
+
+      <app-form-field label="Type" controlId="allowance-type" [field]="allowanceForm.type" [required]="true">
+        <select id="allowance-type" [formField]="allowanceForm.type">
+          <option value="">Choose a type</option>
+          @for (type of enums.value()?.allowanceTypes ?? []; track type) {
+            <option [value]="type">{{ type | enumLabel }}</option>
+          }
+        </select>
+      </app-form-field>
+
+      <app-form-field label="Value" controlId="allowance-value" [field]="allowanceForm.value" [required]="true" [hint]="valueHint()">
+        <input id="allowance-value" type="number" step="0.01" inputmode="decimal" [formField]="allowanceForm.value" />
+      </app-form-field>
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="button" [disabled]="allowanceForm().submitting()">Save</button>
+      <button type="button" class="button secondary" (click)="cancelled.emit()">Cancel</button>
+    </div>
+  </form>
+</section>

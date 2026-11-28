@@ -1,0 +1,57 @@
+<app-page-header title="Allowances" subtitle="Fixed amounts or percentages of the base salary, assignable to employees.">
+  <button type="button" class="button" (click)="editing.set('new')">New allowance</button>
+</app-page-header>
+
+@if (editing() !== null) {
+  <app-allowance-form [allowance]="editedAllowance()" (saved)="onSaved()" (cancelled)="editing.set(null)" />
+}
+
+<section class="card">
+  <div class="toolbar">
+    <div class="field">
+      <label for="allowance-search">Search by name</label>
+      <input #searchBox id="allowance-search" type="search" [value]="searchText()" (input)="onSearch(searchBox.value)" />
+    </div>
+  </div>
+
+  <app-load-error [error]="allowances.error()" (retry)="allowances.reload()" />
+
+  @if (allowances.isLoading() && !allowances.hasValue()) {
+    <app-loading />
+  } @else if (allowances.hasValue()) {
+    @let result = allowances.value();
+    @if (result.items.length === 0) {
+      <p class="muted">No allowances found.</p>
+    } @else {
+      <div class="table-wrapper">
+        <table>
+          <caption class="visually-hidden">Allowances</caption>
+          <thead>
+            <tr>
+              <th scope="col">Name</th>
+              <th scope="col">Type</th>
+              <th scope="col" class="number">Value</th>
+              <th scope="col"><span class="visually-hidden">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (allowance of result.items; track allowance.id) {
+              <tr>
+                <td>{{ allowance.name }}</td>
+                <td>{{ allowance.type | enumLabel }}</td>
+                <td class="number">
+                  {{ allowance.value | number: '1.2-2' }}{{ allowance.type === 'Percentage' ? ' %' : '' }}
+                </td>
+                <td class="actions">
+                  <button type="button" class="button secondary small" (click)="editing.set(allowance)" [attr.aria-label]="'Edit ' + allowance.name">Edit</button>
+                  <button type="button" class="button danger small" (click)="remove(allowance)" [attr.aria-label]="'Delete ' + allowance.name">Delete</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <app-pagination [page]="result.page" [totalPages]="result.totalPages" [totalCount]="result.totalCount" (pageChange)="page.set($event)" />
+    }
+  }
+</section>
