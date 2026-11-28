@@ -1,4 +1,5 @@
 import { Service, signal } from '@angular/core';
+import { allMessages, isHandledGlobally, toApiFailure } from '../api/api-failure';
 
 export type NotificationKind = 'success' | 'error';
 
@@ -28,6 +29,17 @@ export class NotificationService {
   error(messages: string | readonly string[]): void {
     const list = typeof messages === 'string' ? [messages] : messages;
     list.forEach((message) => this.add('error', message));
+  }
+
+  /**
+   * Shows the messages of a failed request (for actions without a form, such as delete).
+   * 401 and 403 are skipped: the auth-error interceptor already answered them.
+   */
+  failure(error: unknown): void {
+    const failure = toApiFailure(error);
+    if (!isHandledGlobally(failure)) {
+      this.error(allMessages(failure));
+    }
   }
 
   dismiss(id: number): void {

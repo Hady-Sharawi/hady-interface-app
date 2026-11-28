@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
-import { authGuard, guestGuard, homeRedirectGuard } from './core/auth/auth.guards';
+import { authGuard, guestGuard, homeRedirectGuard, roleGuard } from './core/auth/auth.guards';
+import { Roles } from './core/auth/roles';
 
 /**
  * Every page is lazy loaded. authGuard protects the signed-in layout; each feature adds a
@@ -18,6 +19,12 @@ export const routes: Routes = [
     loadComponent: () => import('./layout/shell.component').then((m) => m.ShellComponent),
     children: [
       { path: '', pathMatch: 'full', canActivate: [homeRedirectGuard], children: [] },
+      {
+        path: 'departments',
+        title: 'Departments',
+        canMatch: [roleGuard(Roles.Hr)],
+        loadComponent: () => import('./features/departments/department-list.component').then((m) => m.DepartmentListComponent),
+      },
       {
         path: 'forbidden',
         title: 'Access denied',

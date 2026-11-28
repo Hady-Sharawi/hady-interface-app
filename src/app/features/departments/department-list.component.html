@@ -1,0 +1,52 @@
+<app-page-header title="Departments" subtitle="The departments employees belong to.">
+  <button type="button" class="button" (click)="editing.set('new')">New department</button>
+</app-page-header>
+
+@if (editing() !== null) {
+  <app-department-form [department]="editedDepartment()" (saved)="onSaved()" (cancelled)="editing.set(null)" />
+}
+
+<section class="card">
+  <div class="toolbar">
+    <div class="field">
+      <label for="department-search">Search by name</label>
+      <input #searchBox id="department-search" type="search" [value]="searchText()" (input)="onSearch(searchBox.value)" />
+    </div>
+  </div>
+
+  <app-load-error [error]="departments.error()" (retry)="departments.reload()" />
+
+  @if (departments.isLoading() && !departments.hasValue()) {
+    <app-loading />
+  } @else if (departments.hasValue()) {
+    <!-- The "let" block below keeps the loaded page in a template variable. -->
+    @let result = departments.value();
+    @if (result.items.length === 0) {
+      <p class="muted">No departments found.</p>
+    } @else {
+      <div class="table-wrapper">
+        <table>
+          <caption class="visually-hidden">Departments</caption>
+          <thead>
+            <tr>
+              <th scope="col">Name</th>
+              <th scope="col"><span class="visually-hidden">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (department of result.items; track department.id) {
+              <tr>
+                <td>{{ department.name }}</td>
+                <td class="actions">
+                  <button type="button" class="button secondary small" (click)="editing.set(department)" [attr.aria-label]="'Edit ' + department.name">Edit</button>
+                  <button type="button" class="button danger small" (click)="remove(department)" [attr.aria-label]="'Delete ' + department.name">Delete</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <app-pagination [page]="result.page" [totalPages]="result.totalPages" [totalCount]="result.totalCount" (pageChange)="page.set($event)" />
+    }
+  }
+</section>
