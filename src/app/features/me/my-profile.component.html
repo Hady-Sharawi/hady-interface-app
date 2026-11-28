@@ -1,0 +1,47 @@
+<app-page-header title="My profile" subtitle="Your employee record. Only your name can be changed here; ask HR for anything else." />
+
+<app-load-error [error]="profile.error()" (retry)="profile.reload()" />
+
+@if (profile.isLoading() && !profile.hasValue()) {
+  <app-loading />
+} @else if (profile.hasValue()) {
+  @let me = profile.value();
+
+  <section class="card" aria-labelledby="my-data-title">
+    <h2 id="my-data-title">{{ me.fullName }}</h2>
+    <dl class="details">
+      <dt>Status</dt>
+      <dd><app-status-badge [status]="me.status" /></dd>
+      <dt>Email</dt>
+      <dd>{{ me.email }}</dd>
+      <dt>Job title</dt>
+      <dd>{{ me.jobTitle }}</dd>
+      <dt>Department</dt>
+      <dd>{{ me.departmentName }}</dd>
+      <dt>Hire date</dt>
+      <dd>{{ me.hireDate }}</dd>
+      <dt>Base monthly salary</dt>
+      <dd>{{ me.baseSalary | number: '1.2-2' }}</dd>
+      <dt>Social insurance</dt>
+      <dd>
+        {{ me.socialInsurancePercentage | number: '1.2-2' }} %
+        @if (me.socialInsuranceCap) {
+          , cap: {{ me.socialInsuranceCap }}
+        }
+      </dd>
+      <dt>Allowances</dt>
+      <dd>{{ me.allowances.length > 0 ? me.allowances.join(', ') : 'None' }}</dd>
+    </dl>
+  </section>
+
+  <form class="card" (submit)="rename($event)" novalidate aria-labelledby="rename-title">
+    <h2 id="rename-title">Change my name</h2>
+    <app-form-alert [messages]="alertMessages()" />
+    <div class="form-grid">
+      <app-form-field label="Full name" controlId="my-full-name" [field]="renameForm.fullName" [required]="true">
+        <input id="my-full-name" type="text" autocomplete="name" [formField]="renameForm.fullName" />
+      </app-form-field>
+    </div>
+    <button type="submit" class="button" [disabled]="renameForm().submitting()">Save my name</button>
+  </form>
+}
