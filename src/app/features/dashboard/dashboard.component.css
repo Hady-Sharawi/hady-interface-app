@@ -1,0 +1,36 @@
+.tiles {
+  list-style: none;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+}
+
+.tile {
+  margin: 0;
+  padding: 0;
+}
+
+.tile a {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1.25rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.tile a:hover {
+  background: var(--color-background);
+}
+
+.label {
+  color: var(--color-muted);
+}
+
+.value {
+  font-size: 1.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}

@@ -20,6 +20,12 @@ export const routes: Routes = [
     children: [
       { path: '', pathMatch: 'full', canActivate: [homeRedirectGuard], children: [] },
       {
+        path: 'dashboard',
+        title: 'Dashboard',
+        canMatch: [roleGuard(Roles.Hr)],
+        loadComponent: () => import('./features/dashboard/dashboard.component').then((m) => m.DashboardComponent),
+      },
+      {
         path: 'departments',
         title: 'Departments',
         canMatch: [roleGuard(Roles.Hr)],

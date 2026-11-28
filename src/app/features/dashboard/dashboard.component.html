@@ -1,0 +1,33 @@
+<app-page-header title="Dashboard" [subtitle]="'Welcome, ' + (user()?.fullName ?? '') + '.'" />
+
+<section aria-labelledby="totals-title">
+  <h2 id="totals-title">Totals</h2>
+  <ul class="tiles">
+    @for (tile of tiles; track tile.label) {
+      <li class="card tile">
+        <a [routerLink]="tile.link">
+          <span class="label">{{ tile.label }}</span>
+          <span class="value">
+            @if (tile.total.hasValue()) {
+              {{ tile.total.value() }}
+            } @else if (tile.total.error()) {
+              <span class="muted">Not available</span>
+            } @else {
+              <span class="muted">…</span>
+            }
+          </span>
+        </a>
+      </li>
+    }
+  </ul>
+</section>
+
+<section class="card" aria-labelledby="quick-links-title">
+  <h2 id="quick-links-title">Quick links</h2>
+  <div class="actions">
+    <a class="button" routerLink="/employees/new">New employee</a>
+    <a class="button secondary" routerLink="/employees">Employees and payslips</a>
+    <a class="button secondary" routerLink="/brackets">Tax bands and caps</a>
+    <a class="button secondary" routerLink="/users/new">New login</a>
+  </div>
+</section>
