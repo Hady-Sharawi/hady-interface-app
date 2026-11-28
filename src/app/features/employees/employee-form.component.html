@@ -1,0 +1,98 @@
+<app-page-header [title]="isEdit() ? 'Edit employee' : 'New employee'" subtitle="New employees start Active; the status changes on the employee's page.">
+  <a class="button secondary" [routerLink]="isEdit() ? ['/employees', employeeId()] : ['/employees']">Back</a>
+</app-page-header>
+
+<app-load-error [error]="lookupError()" (retry)="reloadLookups()" />
+
+@if (!ready()) {
+  @if (!lookupError()) {
+    <app-loading />
+  }
+} @else {
+  <form class="card" (submit)="save($event)" novalidate>
+    <app-form-alert [messages]="alertMessages()" />
+
+    <h2>Personal data</h2>
+    <div class="form-grid">
+      <app-form-field label="Full name" controlId="employee-full-name" [field]="employeeForm.fullName" [required]="true">
+        <input id="employee-full-name" type="text" autocomplete="off" [formField]="employeeForm.fullName" />
+      </app-form-field>
+
+      <app-form-field label="Email" controlId="employee-email" [field]="employeeForm.email" [required]="true">
+        <input id="employee-email" type="email" autocomplete="off" [formField]="employeeForm.email" />
+      </app-form-field>
+
+      <app-form-field label="Job title" controlId="employee-job-title" [field]="employeeForm.jobTitle" [required]="true">
+        <input id="employee-job-title" type="text" [formField]="employeeForm.jobTitle" />
+      </app-form-field>
+
+      <app-form-field label="Department" controlId="employee-department" [field]="employeeForm.departmentId" [required]="true">
+        <select id="employee-department" [formField]="employeeForm.departmentId">
+          <option value="">Choose a department</option>
+          @for (department of departments.value() ?? []; track department.id) {
+            <option [value]="department.id">{{ department.name }}</option>
+          }
+        </select>
+      </app-form-field>
+
+      <app-form-field label="Hire date" controlId="employee-hire-date" [field]="employeeForm.hireDate" [required]="true" hint="Not in the future.">
+        <input id="employee-hire-date" type="date" [formField]="employeeForm.hireDate" />
+      </app-form-field>
+    </div>
+
+    <h2>Salary and social insurance</h2>
+    <div class="form-grid">
+      <app-form-field label="Base monthly salary" controlId="employee-base-salary" [field]="employeeForm.baseSalary" [required]="true">
+        <input id="employee-base-salary" type="number" step="0.01" inputmode="decimal" [formField]="employeeForm.baseSalary" />
+      </app-form-field>
+
+      <app-form-field
+        label="Social insurance percentage"
+        controlId="employee-social-insurance"
+        [field]="employeeForm.socialInsurancePercentage"
+        [required]="true"
+        hint="0 to 100 of the base salary. 0 uses the cap's rate."
+      >
+        <input id="employee-social-insurance" type="number" step="0.01" inputmode="decimal" [formField]="employeeForm.socialInsurancePercentage" />
+      </app-form-field>
+
+      <app-form-field
+        label="Social insurance cap"
+        controlId="employee-cap"
+        [field]="employeeForm.bracketId"
+        hint="Limits the insured salary. Needed when the percentage is 0."
+      >
+        <select id="employee-cap" [formField]="employeeForm.bracketId">
+          <option value="">No cap</option>
+          @for (cap of caps.value() ?? []; track cap.id) {
+            <option [value]="cap.id">{{ cap.name }}</option>
+          }
+        </select>
+      </app-form-field>
+    </div>
+
+    <fieldset class="field">
+      <legend>Allowances</legend>
+      <div class="checkbox-list">
+        @for (allowance of allowances.value() ?? []; track allowance.id) {
+          <label>
+            <input
+              #allowanceBox
+              type="checkbox"
+              [checked]="isAllowanceChecked(allowance.id)"
+              (change)="toggleAllowance(allowance.id, allowanceBox.checked)"
+            />
+            {{ allowance.name }}
+          </label>
+        } @empty {
+          <span class="muted">No allowances are configured.</span>
+        }
+      </div>
+    </fieldset>
+
+    <div class="actions form-actions">
+      <button type="submit" class="button" [disabled]="employeeForm().submitting()">Save</button>
+      <a class="button secondary" [routerLink]="isEdit() ? ['/employees', employeeId()] : ['/employees']">Cancel</a>
+    </div>
+  </form>
+}

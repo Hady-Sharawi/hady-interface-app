@@ -1,0 +1,45 @@
+<app-load-error [error]="employee.error()" (retry)="employee.reload()" />
+
+@if (employee.isLoading() && !employee.hasValue()) {
+  <app-loading />
+} @else if (employee.hasValue()) {
+  @let current = employee.value();
+
+  <app-page-header [title]="current.fullName" [subtitle]="current.jobTitle">
+    <a class="button secondary" routerLink="/employees">Back to employees</a>
+    <a class="button" [routerLink]="['/employees', current.id, 'edit']">Edit</a>
+    <button type="button" class="button secondary" [disabled]="busy()" (click)="changeStatus(current)">
+      {{ current.status === 'Active' ? 'Deactivate' : 'Activate' }}
+    </button>
+    <button type="button" class="button danger" (click)="remove(current)">Delete</button>
+  </app-page-header>
+
+  <section class="card" aria-labelledby="employee-data-title">
+    <h2 id="employee-data-title">Employee data</h2>
+    <dl class="details">
+      <dt>Status</dt>
+      <dd><app-status-badge [status]="current.status" /></dd>
+      <dt>Email</dt>
+      <dd>{{ current.email }}</dd>
+      <dt>Department</dt>
+      <dd>{{ departmentName() }}</dd>
+      <dt>Hire date</dt>
+      <dd>{{ current.hireDate }}</dd>
+      <dt>Base monthly salary</dt>
+      <dd>{{ current.baseSalary | number: '1.2-2' }}</dd>
+      <dt>Social insurance</dt>
+      <dd>
+        {{ current.socialInsurancePercentage | number: '1.2-2' }} %
+        @if (current.bracketId) {
+          , cap: {{ capName() }}
+        }
+      </dd>
+      <dt>Allowances</dt>
+      <dd>{{ allowanceNames().length > 0 ? allowanceNames().join(', ') : 'None' }}</dd>
+    </dl>
+  </section>
+
+  <section class="card" aria-label="Payslip">
+    <app-payslip-panel [load]="loadPayslip()" />
+  </section>
+}

@@ -1,0 +1,70 @@
+<app-page-header title="Employees" subtitle="Everyone on the payroll. Open an employee to see the payslip.">
+  <a class="button" routerLink="/employees/new">New employee</a>
+</app-page-header>
+
+<section class="card">
+  <div class="toolbar">
+    <div class="field">
+      <label for="employee-search">Search by name or email</label>
+      <input #searchBox id="employee-search" type="search" [value]="searchText()" (input)="onSearch(searchBox.value)" />
+    </div>
+    <div class="field">
+      <label for="employee-department-filter">Department</label>
+      <select #departmentFilter id="employee-department-filter" (change)="onDepartmentChange(departmentFilter.value)">
+        <option value="">All departments</option>
+        @for (department of departments.value() ?? []; track department.id) {
+          <option [value]="department.id">{{ department.name }}</option>
+        }
+      </select>
+    </div>
+    <div class="field">
+      <label for="employee-status-filter">Status</label>
+      <select #statusFilter id="employee-status-filter" (change)="onStatusChange(statusFilter.value)">
+        <option value="">All statuses</option>
+        @for (option of enums.value()?.employeeStatuses ?? []; track option) {
+          <option [value]="option">{{ option }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  <app-load-error [error]="employees.error()" (retry)="employees.reload()" />
+
+  @if (employees.isLoading() && !employees.hasValue()) {
+    <app-loading />
+  } @else if (employees.hasValue()) {
+    @let result = employees.value();
+    @if (result.items.length === 0) {
+      <p class="muted">No employees found.</p>
+    } @else {
+      <div class="table-wrapper">
+        <table>
+          <caption class="visually-hidden">Employees</caption>
+          <thead>
+            <tr>
+              <th scope="col">Full name</th>
+              <th scope="col">Email</th>
+              <th scope="col">Job title</th>
+              <th scope="col">Department</th>
+              <th scope="col" class="number">Base salary</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (employee of result.items; track employee.id) {
+              <tr>
+                <td><a [routerLink]="['/employees', employee.id]">{{ employee.fullName }}</a></td>
+                <td>{{ employee.email }}</td>
+                <td>{{ employee.jobTitle }}</td>
+                <td>{{ departmentNames().get(employee.departmentId) ?? '…' }}</td>
+                <td class="number">{{ employee.baseSalary | number: '1.2-2' }}</td>
+                <td><app-status-badge [status]="employee.status" /></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <app-pagination [page]="result.page" [totalPages]="result.totalPages" [totalCount]="result.totalCount" (pageChange)="page.set($event)" />
+    }
+  }
+</section>

@@ -314,3 +314,7 @@ th.number {
 .details dd {
   margin: 0;
 }
+
+.form-actions {
+  margin-top: var(--space-6);
+}
