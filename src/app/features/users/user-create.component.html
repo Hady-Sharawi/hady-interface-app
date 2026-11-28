@@ -1,0 +1,62 @@
+<app-page-header title="New user" subtitle="A login account in Keycloak. An Employee login sees only its own employee record.">
+  <a class="button secondary" routerLink="/users">Back</a>
+</app-page-header>
+
+<app-load-error [error]="lookupError()" (retry)="reload()" />
+
+@if (!ready()) {
+  @if (!lookupError()) {
+    <app-loading />
+  }
+} @else {
+  <form class="card" (submit)="save($event)" novalidate>
+    <app-form-alert [messages]="alertMessages()" />
+
+    <div class="form-grid">
+      <app-form-field label="Email" controlId="user-email" [field]="userForm.email" [required]="true" hint="Also the login name.">
+        <input id="user-email" type="email" autocomplete="off" [formField]="userForm.email" />
+      </app-form-field>
+
+      <app-form-field label="First name" controlId="user-first-name" [field]="userForm.firstName" [required]="true">
+        <input id="user-first-name" type="text" autocomplete="off" [formField]="userForm.firstName" />
+      </app-form-field>
+
+      <app-form-field label="Last name" controlId="user-last-name" [field]="userForm.lastName" [required]="true">
+        <input id="user-last-name" type="text" autocomplete="off" [formField]="userForm.lastName" />
+      </app-form-field>
+
+      <app-form-field label="Password" controlId="user-password" [field]="userForm.password" [required]="true" hint="8 to 128 characters.">
+        <input id="user-password" type="password" autocomplete="new-password" [formField]="userForm.password" />
+      </app-form-field>
+
+      <app-form-field label="Role" controlId="user-role" [field]="userForm.role" [required]="true">
+        <select id="user-role" [formField]="userForm.role">
+          <option value="">Choose a role</option>
+          @for (role of roles.value() ?? []; track role) {
+            <option [value]="role">{{ role }}</option>
+          }
+        </select>
+      </app-form-field>
+
+      <app-form-field
+        label="Employee"
+        controlId="user-employee"
+        [field]="userForm.employeeId"
+        [required]="employeeRequired()"
+        hint="Employees that have no login yet. Required for the Employee role."
+      >
+        <select id="user-employee" [formField]="userForm.employeeId">
+          <option value="">No employee</option>
+          @for (employee of employees.value() ?? []; track employee.id) {
+            <option [value]="employee.id">{{ employee.name }}</option>
+          }
+        </select>
+      </app-form-field>
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="button" [disabled]="userForm().submitting()">Create user</button>
+      <a class="button secondary" routerLink="/users">Cancel</a>
+    </div>
+  </form>
+}

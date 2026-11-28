@@ -43,6 +43,11 @@ export const routes: Routes = [
         loadChildren: () => import('./features/employees/employees.routes').then((m) => m.EMPLOYEE_ROUTES),
       },
       {
+        path: 'users',
+        canMatch: [roleGuard(Roles.Hr)],
+        loadChildren: () => import('./features/users/users.routes').then((m) => m.USER_ROUTES),
+      },
+      {
         path: 'forbidden',
         title: 'Access denied',
         loadComponent: () => import('./features/errors/forbidden.component').then((m) => m.ForbiddenComponent),

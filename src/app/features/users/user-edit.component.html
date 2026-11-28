@@ -1,0 +1,39 @@
+<app-page-header title="Edit user" [subtitle]="'Role: ' + role() + '. The role and the linked employee are set when the login is created.'">
+  <a class="button secondary" routerLink="/users">Back</a>
+</app-page-header>
+
+<app-load-error [error]="user.error()" (retry)="user.reload()" />
+
+@if (user.isLoading() && !user.hasValue()) {
+  <app-loading />
+} @else if (user.hasValue()) {
+  <form class="card" (submit)="save($event)" novalidate>
+    <app-form-alert [messages]="alertMessages()" />
+
+    <div class="form-grid">
+      <app-form-field label="Email" controlId="user-email" [field]="userForm.email" [required]="true">
+        <input id="user-email" type="email" autocomplete="off" [formField]="userForm.email" />
+      </app-form-field>
+
+      <app-form-field label="First name" controlId="user-first-name" [field]="userForm.firstName" [required]="true">
+        <input id="user-first-name" type="text" autocomplete="off" [formField]="userForm.firstName" />
+      </app-form-field>
+
+      <app-form-field label="Last name" controlId="user-last-name" [field]="userForm.lastName" [required]="true">
+        <input id="user-last-name" type="text" autocomplete="off" [formField]="userForm.lastName" />
+      </app-form-field>
+    </div>
+
+    <div class="checkbox-list">
+      <label>
+        <input id="user-enabled" type="checkbox" [formField]="userForm.enabled" />
+        Enabled (a disabled account cannot sign in)
+      </label>
+    </div>
+
+    <div class="actions form-actions">
+      <button type="submit" class="button" [disabled]="userForm().submitting()">Save</button>
+      <a class="button secondary" routerLink="/users">Cancel</a>
+    </div>
+  </form>
+}

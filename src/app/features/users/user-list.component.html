@@ -1,0 +1,61 @@
+<app-page-header title="Users" subtitle="Login accounts (Keycloak). HR manages everything; an Employee sees only their own record.">
+  <a class="button" routerLink="/users/new">New user</a>
+</app-page-header>
+
+<section class="card">
+  <div class="toolbar">
+    <div class="field">
+      <label for="user-search">Search by email or name</label>
+      <input #searchBox id="user-search" type="search" [value]="searchText()" (input)="onSearch(searchBox.value)" />
+    </div>
+  </div>
+
+  <app-load-error [error]="users.error()" (retry)="users.reload()" />
+
+  @if (users.isLoading() && !users.hasValue()) {
+    <app-loading />
+  } @else if (users.hasValue()) {
+    @let result = users.value();
+    @if (result.items.length === 0) {
+      <p class="muted">No users found.</p>
+    } @else {
+      <div class="table-wrapper">
+        <table>
+          <caption class="visually-hidden">Users</caption>
+          <thead>
+            <tr>
+              <th scope="col">Name</th>
+              <th scope="col">Email</th>
+              <th scope="col">Role</th>
+              <th scope="col">Employee</th>
+              <th scope="col">Enabled</th>
+              <th scope="col"><span class="visually-hidden">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (user of result.items; track user.id) {
+              <tr>
+                <td>{{ user.firstName }} {{ user.lastName }}</td>
+                <td>{{ user.email }}</td>
+                <td>{{ user.role ?? 'None' }}</td>
+                <td>
+                  @if (user.employeeId) {
+                    <a [routerLink]="['/employees', user.employeeId]">{{ employeeNames().get(user.employeeId) ?? "Employee #" + user.employeeId }}</a>
+                  } @else {
+                    <span class="muted">Not linked</span>
+                  }
+                </td>
+                <td>{{ user.enabled ? 'Yes' : 'No' }}</td>
+                <td class="actions">
+                  <a class="button secondary small" [routerLink]="['/users', user.id, 'edit']" [attr.aria-label]="'Edit ' + user.email">Edit</a>
+                  <button type="button" class="button danger small" (click)="remove(user)" [attr.aria-label]="'Delete ' + user.email">Delete</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <app-pagination [page]="result.page" [totalPages]="result.totalPages" [totalCount]="result.totalCount" (pageChange)="page.set($event)" />
+    }
+  }
+</section>
